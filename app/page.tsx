@@ -1,72 +1,101 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import ArcadeMainMenu from "../components/ArcadeMainMenu";
+import TetrisMenu from "../components/TetrisMenu";
+import TetrisGame from "../components/TetrisGame";
+import arcadeAudio from "../components/ArcadeAudio";
 
-import { Flair, FloatingShapes, GradientText } from "../components";
+type Stage = "LOBBY" | "TETRIS_MENU" | "PLAYING";
 
 export default function Home() {
   const [mounted, setMounted] = useState(false);
+  const [stage, setStage] = useState<Stage>("LOBBY");
+  const [isMuted, setIsMuted] = useState(true); // browser audio autoplay friendly
 
   useEffect(() => {
     setMounted(true);
+    // Initialize audio mute state to match default
+    arcadeAudio.setMute(true);
   }, []);
 
+  const handleToggleMute = () => {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    arcadeAudio.setMute(nextMuted);
+  };
+
+  const handleEnterTetrisMenu = () => {
+    setStage("TETRIS_MENU");
+  };
+
+  const handleStartTetrisGame = () => {
+    setStage("PLAYING");
+  };
+
+  const handleBackToLobby = () => {
+    setStage("LOBBY");
+  };
+
+  const handleQuitGame = () => {
+    setStage("TETRIS_MENU");
+  };
+
   if (!mounted) return null;
-  
+
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-radial from-black via-black to-blue-950/20 opacity-70" />
+    <main className="min-h-screen bg-[#03030c] text-white flex flex-col relative overflow-hidden">
+      {/* Immersive radial glow background */}
+      <div className="absolute inset-0 bg-gradient-radial from-transparent via-black/40 to-black pointer-events-none z-0" />
 
-      <FloatingShapes />
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="relative z-10 text-center max-w-3xl mx-auto px-4"
-      >
-        <h1 className="text-4xl md:text-6xl font-bold mb-6">
-          <GradientText className="bg-clip-text text-transparent bg-gradient-to-r from-[#5cf34f] via-[#02dfed] to-[#00a4c5]">
-            Authenticate with Descope
-          </GradientText>
-        </h1>
-        <p className="text-xl md:text-2xl text-gray-300 mb-8">
-          Welcome to the Netlify + Descope Next.js Template
-        </p>
-        <div className="flex justify-center items-center flex-col sm:flex-row gap-5">
-          <Link href="/login" passHref>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.98 }}
-              className="rounded-xl bg-gradient-to-r from-[#00A6B4] via-[#3DEFE9] to-[#5cf34f] px-8 py-3 text-base font-medium text-black shadow-lg border-1 border-[#00A6B4] backdrop-blur-sm w-48 cursor-pointer"
-            >
-              Sign In
-            </motion.button>
-          </Link>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() =>
-              window.open(
-                "https://github.com/descope-sample-apps/descope-netlify-template",
-                "_blank"
-              )
-            }
-            className="rounded-xl bg-black border-1 border-[#5cf34f]/50 px-8 py-3 text-base font-medium text-white shadow-lg backdrop-blur-sm w-48 cursor-pointer"
+      <AnimatePresence mode="wait">
+        {stage === "LOBBY" && (
+          <motion.div
+            key="lobby"
+            initial={{ opacity: 0, x: -100 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 100 }}
+            transition={{ type: "tween", duration: 0.4 }}
+            className="w-full h-full relative z-10"
           >
-            View on GitHub
-          </motion.button>
-        </div>
+            <ArcadeMainMenu
+              onPlay={handleEnterTetrisMenu}
+              isMuted={isMuted}
+              onToggleMute={handleToggleMute}
+            />
+          </motion.div>
+        )}
 
-        <p className="mt-8 mb-2 text-lg text-gray-200">
-          Get started by editing{" "}
-          <code className="bg-gray-800 rounded px-2 py-1 text-sm font-mono">
-            app/page.tsx
-          </code>
-        </p>
-        <Flair />
-      </motion.div>
-    </div>
+        {stage === "TETRIS_MENU" && (
+          <motion.div
+            key="tetris-menu"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.05 }}
+            transition={{ type: "tween", duration: 0.35 }}
+            className="w-full h-full relative z-10"
+          >
+            <TetrisMenu
+              onPlayTetris={handleStartTetrisGame}
+              onBack={handleBackToLobby}
+            />
+          </motion.div>
+        )}
+
+        {stage === "PLAYING" && (
+          <motion.div
+            key="playing"
+            initial={{ opacity: 0, y: 100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -100 }}
+            transition={{ type: "tween", duration: 0.45 }}
+            className="w-full h-full relative z-10"
+          >
+            <TetrisGame onQuit={handleQuitGame} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </main>
   );
 }

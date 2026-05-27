@@ -1,21 +1,162 @@
 @import "tailwindcss";
 
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
 html,
 body {
   padding: 0;
   margin: 0;
+  font-family: 'Share Tech Mono', 'Courier New', monospace;
+  background-color: #03030c;
+  color: #f3f4f6;
+  overflow-x: hidden;
 }
 
 * {
   box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+/* Custom fonts */
+.font-arcade {
+  font-family: 'Press Start 2P', monospace;
+}
+
+.font-orbitron {
+  font-family: 'Orbitron', sans-serif;
+}
+
+.font-tech {
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* Custom utility animations and effects */
+@keyframes neonPulseBlue {
+  0%, 100% {
+    box-shadow: 0 0 4px #00a4c5, 0 0 12px #00a4c5, inset 0 0 4px #00a4c5;
   }
-  body {
-    color: white;
-    background: black;
+  50% {
+    box-shadow: 0 0 10px #02dfed, 0 0 25px #02dfed, inset 0 0 8px #02dfed;
   }
+}
+
+@keyframes neonPulsePink {
+  0%, 100% {
+    box-shadow: 0 0 4px #ec4899, 0 0 12px #ec4899, inset 0 0 4px #ec4899;
+  }
+  50% {
+    box-shadow: 0 0 10px #f43f5e, 0 0 25px #f43f5e, inset 0 0 8px #f43f5e;
+  }
+}
+
+@keyframes neonPulseGreen {
+  0%, 100% {
+    box-shadow: 0 0 4px #22c55e, 0 0 12px #22c55e, inset 0 0 4px #22c55e;
+  }
+  50% {
+    box-shadow: 0 0 10px #4ade80, 0 0 25px #4ade80, inset 0 0 8px #4ade80;
+  }
+}
+
+@keyframes crt-flicker {
+  0% { opacity: 0.985; }
+  50% { opacity: 1; }
+  100% { opacity: 0.99; }
+}
+
+@keyframes text-flicker {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    text-shadow: 0 0 4px #fff, 0 0 10px #02dfed, 0 0 20px #02dfed;
+  }
+  20%, 24%, 55% {
+    text-shadow: none;
+  }
+}
+
+.crt-scanlines {
+  position: relative;
+}
+
+.crt-scanlines::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.04));
+  z-index: 999;
+  background-size: 100% 4px, 6px 100%;
+  pointer-events: none;
+  animation: crt-flicker 0.15s infinite;
+}
+
+.neon-btn-blue {
+  animation: neonPulseBlue 2s infinite;
+  transition: all 0.3s ease;
+}
+
+.neon-btn-blue:hover {
+  background-color: #00a4c5;
+  color: #000 !important;
+  box-shadow: 0 0 20px #02dfed, 0 0 40px #02dfed !important;
+}
+
+.neon-btn-pink {
+  animation: neonPulsePink 2s infinite;
+  transition: all 0.3s ease;
+}
+
+.neon-btn-pink:hover {
+  background-color: #ec4899;
+  color: #000 !important;
+  box-shadow: 0 0 20px #f43f5e, 0 0 40px #f43f5e !important;
+}
+
+.neon-btn-green {
+  animation: neonPulseGreen 2s infinite;
+  transition: all 0.3s ease;
+}
+
+.neon-btn-green:hover {
+  background-color: #22c55e;
+  color: #000 !important;
+  box-shadow: 0 0 20px #4ade80, 0 0 40px #4ade80 !important;
+}
+
+/* 3D scrolling grid */
+.perspective-grid-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 55%;
+  perspective: 250px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.perspective-grid {
+  position: absolute;
+  top: -100%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  transform: rotateX(70deg);
+  background-image: 
+    linear-gradient(to right, rgba(2, 223, 237, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 223, 237, 0.1) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: grid-scroll-anim 12s linear infinite;
+}
+
+@keyframes grid-scroll-anim {
+  0% {
+    transform: rotateX(70deg) translateY(0);
+  }
+  100% {
+    transform: rotateX(70deg) translateY(50px);
+  }
+}
+
+.glow-text-flicker {
+  animation: text-flicker 3s infinite;
 }
